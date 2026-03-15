@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ADHD Symptom Translator — by Sugandha</title>
+<meta name="description" content="30 common ADHD self-descriptions translated into neuroscience. Contextualised for Indian cultural realities. Built by Sugandha, counselling psychologist, TISS Mumbai." />
+<meta property="og:title" content="ADHD Symptom Translator" />
+<meta property="og:description" content="What your brain is actually doing when you say 'I'm so lazy' or 'I can't stop interrupting.' 30 symptoms. 8 models. Indian context." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.2/babel.min.js"></script>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body, #root { min-height:100vh; }
+  body { background:#FAF8F5; }
+  ::selection { background:rgba(180,83,9,0.19); }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes slideUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes cardIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes rpRing { 0% { opacity:0.45; r:36; } 100% { opacity:0; } }
+  @keyframes rpLine { 0% { opacity:0; stroke-dashoffset:200; } 40% { opacity:0.7; } 100% { opacity:0.5; stroke-dashoffset:0; } }
+  @keyframes rpDot { 0% { opacity:0; transform:scale(0); } 60% { transform:scale(1.3); } 100% { opacity:1; transform:scale(1); } }
+  @keyframes rpCard { 0% { opacity:0; transform:translateY(16px) scale(0.95); } 60% { transform:translateY(-3px) scale(1.02); } 100% { opacity:1; transform:translateY(0) scale(1); } }
+  button:focus-visible { outline:2px solid #B45309; outline-offset:2px; }
+  input:focus-visible { outline:none; border-color:#B45309 !important; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+const MODEL_COLORS = {
+  "Barkley EF": "#7E22CE", "Brown EF": "#0369A1", "Dopamine": "#B45309",
+  "DMN": "#059669", "Circadian": "#1E40AF", "Emotional": "#9F1239",
+  "Nigg Pathway": "#6D28D9", "Developmental": "#0F766E"
+};
+
+const SYMPTOMS = [
+  {
+    id:1, cat:"Executive function", self:"I'm so lazy",
+    translation:"Your prefrontal cortex is not generating enough activation signal to bridge the gap between intention and action. The task exists clearly in your mind. The neurochemical bridge to starting it does not. This is a dopamine signaling issue in the mesocortical pathway, where the 'go' signal that translates thought into movement is chronically understrength. You are not lacking willpower. You are lacking the neurotransmitter that makes willpower operational.",
+    models:["Barkley EF","Dopamine"],
+    hack:{name:"Put shoes on to clean",desc:"Wearing outdoor shoes indoors signals 'action mode' to your brain. Physical state change primes the prefrontal cortex. Your body tells your brain it is go-time. This is embodied cognition: the body leads, the mind follows.",parallel:"Embodied cognition (Adam & Galinsky), context-dependent memory"},
+    ripples:[{domain:"Self-worth",effect:"Decades of 'lazy' labels become your core identity story",color:"#B45309"},{domain:"Career",effect:"Chronic underperformance despite clear capability and intelligence",color:"#9F1239"},{domain:"Relationships",effect:"Partners feel they carry the household alone, breeding resentment",color:"#7E22CE"}],
+    indian:"\"Aalsi hai\" (they are lazy). In Indian families, inability to start tasks is not seen as neurological. It is a character verdict delivered by the entire joint family. Every aunt, uncle, and grandparent has an opinion, and the feedback loop is relentless.",
+    med:"Stimulants (methylphenidate, amphetamine) directly increase dopamine in the prefrontal cortex, making the intention-to-action bridge functional. This is often the symptom that responds most dramatically to medication.",
+    comorbid:"Could also be depression (loss of motivation), anxiety (avoidance of feared outcomes), or burnout (depletion, not deficit). Key differentiator: in ADHD, you WANT to do it but cannot start. In depression, you often do not want to."
+  },
+  {
+    id:2, cat:"Executive function", self:"I start everything, finish nothing",
+    translation:"Your brain's reward system fires maximally during novelty. Starting is a dopamine event. But continuing after the novelty fades means running on internal motivation alone, and that is exactly what the ADHD reward system cannot sustain. The dopamine spike from 'new thing' is replaced by a dopamine valley from 'same thing, day 5.' Your brain is not flaky. It is neurochemically designed to chase what is new.",
+    models:["Dopamine","Brown EF"],
+    hack:{name:"Touch 10 method",desc:"Fold 10 items of laundry, then stop if you want. Turns an overwhelming open-ended task into a bounded micro-task. Your brain can see the finish line from the start, which changes the dopamine calculus entirely.",parallel:"Goal gradient effect, task segmentation, Zeigarnik effect"},
+    ripples:[{domain:"Self-worth",effect:"A trail of abandoned projects becomes 'proof' you cannot commit to anything",color:"#B45309"},{domain:"Finances",effect:"Money spent on hobbies abandoned within weeks, equipment gathering dust",color:"#0369A1"},{domain:"Career",effect:"Brilliant starter, poor finisher. Seen as unreliable despite talent.",color:"#9F1239"}],
+    indian:"\"Isko toh koi cheez tikti nahi\" (nothing sticks with this one). In a culture that deeply values perseverance and completing what you start, this symptom gets read as a fundamental character flaw rather than a neurological pattern.",
+    med:"Extended-release stimulants help sustain dopamine across the full duration of a task, not just at initiation. The 'staying with it' part improves meaningfully.",
+    comorbid:"Could also be bipolar II (project bursts during hypomania) or BPD (identity instability driving shifting interests). Key differentiator: ADHD pattern is lifelong and consistent. Bipolar is episodic."
+  },
+  {
+    id:3, cat:"Executive function", self:"I can only work when it is due in 2 hours",
+    translation:"Urgency is the only reliable dopamine trigger your brain has for low-interest tasks. The approaching deadline creates a threat response that floods your system with norepinephrine and cortisol, which temporarily override the dopamine deficit. You are not procrastinating by choice. Your brain literally cannot access the motivation to act until the neurochemistry of panic kicks in.",
+    models:["Dopamine","Barkley EF"],
+    hack:{name:"Artificial deadlines with stakes",desc:"Tell a friend you will send them Rs 500 if you do not finish by 4pm. Create external urgency because your brain cannot generate internal urgency. The manufactured consequence mimics the real deadline neurochemistry.",parallel:"Loss aversion (Kahneman & Tversky), commitment devices (behavioral economics)"},
+    ripples:[{domain:"Career",effect:"Work quality is inconsistent. Brilliant under pressure, invisible otherwise.",color:"#9F1239"},{domain:"Physical health",effect:"Chronic cortisol spikes from repeated panic-mode working destroy your body over time",color:"#059669"},{domain:"Self-worth",effect:"'Why can I not just work like a normal person?' becomes a daily shame mantra",color:"#B45309"}],
+    indian:"\"Last minute pe kaam karta hai\" (always works at the last minute). In Indian academic culture where consistent daily study is the ideal, this pattern is seen as laziness rather than a neurological last-resort activation strategy.",
+    med:"Stimulants provide baseline dopamine that makes non-urgent tasks tolerable. Many describe it as finally being able to start things 'just because they need doing' rather than because disaster is imminent.",
+    comorbid:"Could also be anxiety-driven avoidance (the task feels threatening) or perfectionism paralysis (fear of imperfect output). Key differentiator: ADHD deadline-dependence works. The output under pressure is often excellent. In anxiety, the panic makes output worse."
+  },
+  {
+    id:4, cat:"Executive function", self:"I know exactly what I need to do but I just... can't",
+    translation:"The gap between knowing and doing is the hallmark of ADHD executive dysfunction. Your prefrontal cortex has the plan. Your motor system does not receive a strong enough activation signal to execute it. Think of it as a car with a perfect GPS but a faulty ignition. The navigation is fine. The engine will not turn over. Willpower is not the missing ingredient. Dopamine is.",
+    models:["Barkley EF","Dopamine","Developmental"],
+    hack:{name:"Body doubling",desc:"Work alongside another person, in person or on a video call. Their presence provides external regulatory scaffolding. Your prefrontal cortex borrows their focused energy through mirror neurons and social facilitation. The other person does not even need to help. They just need to exist nearby.",parallel:"Social facilitation (Zajonc), implementation intentions (Gollwitzer), mirror neuron theory"},
+    ripples:[{domain:"Self-worth",effect:"The most painful symptom: 'I know exactly what to do and I still cannot.' Feels like moral failure.",color:"#B45309"},{domain:"Career",effect:"Plans exist, strategies exist, execution does not. Seen as all talk.",color:"#9F1239"},{domain:"Education",effect:"Understands the material completely but cannot produce the assignment",color:"#0369A1"}],
+    indian:"\"Sab pata hai isko, bas karta nahi\" (knows everything, just does not do it). Perhaps the most devastating Indian family narrative for undiagnosed ADHD. It is technically accurate and completely misunderstood at the same time.",
+    med:"This is the symptom most responsive to stimulant medication. Many describe the first time it works as: 'I thought about doing the dishes... and then I was doing the dishes. No gap. No battle.'",
+    comorbid:"Could also be depression (amotivation), anxiety (freeze response), or learned helplessness. Key differentiator: ADHD paralysis coexists with desire and intention. Depression paralysis comes with absence of desire."
+  },
+  {
+    id:5, cat:"Executive function", self:"I spend more time planning than doing",
+    translation:"Over-planning is a compensatory strategy. Your executive function is unreliable, so you build elaborate external systems to replace it. Color-coded planners, detailed schedules, complex to-do frameworks. But the same executive dysfunction that necessitates the system also prevents you from following it. The planning itself provides a dopamine hit (novelty, organization, possibility) that doing the work does not.",
+    models:["Brown EF","Dopamine"],
+    hack:{name:"The 2-minute rule",desc:"If a task takes less than 2 minutes, do it immediately instead of adding it to a list. Eliminates the planning overhead for small tasks and builds action momentum. The wins compound.",parallel:"Getting Things Done (David Allen), behavioral momentum theory"},
+    ripples:[{domain:"Career",effect:"Perceived as someone who 'over-thinks and under-delivers'",color:"#9F1239"},{domain:"Self-worth",effect:"The gap between the beautiful plan and the messy reality reinforces failure narrative",color:"#B45309"},{domain:"Relationships",effect:"Partners tire of hearing plans that never materialize",color:"#7E22CE"}],
+    indian:"In Indian educational culture, planning and preparation are highly valued. A student with elaborate study schedules who still fails exams gets the worst possible reading: 'They had every advantage and still wasted it.'",
+    med:"Stimulants help bridge the gap between planning and execution. The plan becomes actionable because the activation energy to start is lower.",
+    comorbid:"Could also be OCD (ritualistic planning for anxiety reduction) or anxiety (planning as avoidance). Key differentiator: ADHD planning feels productive and exciting. OCD planning feels compulsory and distressing."
+  },
+  {
+    id:6, cat:"Time", self:"I'm always late, even when I try",
+    translation:"Time blindness. Your cerebellum and basal ganglia, which regulate internal time perception, are underperforming. You genuinely cannot feel time passing the way others can. Twenty minutes and two hours feel identical from the inside. It is not disrespect. It is not carelessness. It is a sensory deficit as real as being unable to see a color.",
+    models:["Barkley EF","Circadian","Nigg Pathway"],
+    hack:{name:"Visual timers everywhere",desc:"Use Time Timer or similar analog visual timers that show time as a shrinking colored disc. Externalizes the invisible. If you cannot feel time, you need to SEE it disappearing in real-time.",parallel:"External cognitive scaffolding, cognitive prosthetics research"},
+    ripples:[{domain:"Relationships",effect:"Partners and friends interpret lateness as 'you do not value my time'",color:"#7E22CE"},{domain:"Career",effect:"Missed meetings, lost credibility, disciplinary action",color:"#9F1239"},{domain:"Self-worth",effect:"Chronic guilt spiral before every event. Getting ready becomes an anxiety trigger.",color:"#B45309"}],
+    indian:"'Indian Standard Time' jokes mask a real problem. In a culture where punctuality is already flexible, ADHD lateness gets normalized until it becomes truly disruptive. This delays diagnosis further because 'everyone is late in India.'",
+    med:"Stimulants improve time estimation accuracy by strengthening prefrontal-cerebellar connectivity. Many people report 'feeling time' for the first time on medication.",
+    comorbid:"Could also be anxiety (avoidance-based lateness) or depression (psychomotor slowing). Key differentiator: ADHD lateness involves genuinely misjudging time, not avoiding the event or moving slowly."
+  },
+  {
+    id:7, cat:"Time", self:"I thought that took 10 minutes but it was 2 hours",
+    translation:"During hyperfocus, your brain's internal clock essentially stops. The default mode network, which normally tracks the passage of time during low-engagement states, is completely suppressed. Your task-positive network is running at full power with no interruptions, no check-ins, no sense of duration. This is the flip side of time blindness: not just losing track of time, but time ceasing to exist as a felt experience.",
+    models:["DMN","Barkley EF"],
+    hack:{name:"Timed alarms with physical interruption",desc:"Set alarms that require you to physically move to turn them off (put the phone in another room). The alarm alone will not work because you will dismiss it without breaking focus. The physical movement interrupts the hyperfocus state.",parallel:"Implementation intentions, behavioral interruption techniques"},
+    ripples:[{domain:"Relationships",effect:"Missing dinner, missing bedtime, being 'present but absent' with family",color:"#7E22CE"},{domain:"Physical health",effect:"Forgetting to eat, not drinking water, sitting for hours without movement",color:"#059669"},{domain:"Career",effect:"Spending 4 hours perfecting something that needed 30 minutes",color:"#9F1239"}],
+    indian:"In Indian households, 'lost in their own world' is a common descriptor. Families may tolerate it if the hyperfocus is on something productive (studies) but punish it if it is on something 'useless' (art, games, reading).",
+    med:"Stimulants do not eliminate hyperfocus. They may actually intensify it. But they improve the ability to notice and respond to external cues, making it easier to disengage when needed.",
+    comorbid:"Hyperfocus is relatively ADHD-specific. Flow states exist in neurotypical people but are voluntary and interruptible. ADHD hyperfocus is involuntary and extremely difficult to break from the inside."
+  },
+  {
+    id:8, cat:"Time", self:"I forget appointments even with 5 reminders",
+    translation:"Prospective memory failure. The reminder goes off. You see it. You dismiss it with the full intention of acting on it. And then it vanishes from your working memory within seconds. This is not forgetfulness in the traditional sense. The information enters awareness and then falls out of the working memory buffer before it can be acted upon. The reminder system assumes a working memory that can hold the intention. Yours cannot.",
+    models:["Barkley EF","Brown EF"],
+    hack:{name:"Reminders that require action, not dismissal",desc:"Instead of phone notifications you swipe away, use physical cues: put your car keys on top of the document you need to bring. Put a sticky note on the door handle. The reminder must be in the path of your next physical action, not on a screen you can dismiss.",parallel:"Prospective memory research, environmental cueing"},
+    ripples:[{domain:"Relationships",effect:"Missing important dates. 'You forgot our anniversary' becomes evidence of not caring.",color:"#7E22CE"},{domain:"Career",effect:"Missing client calls, doctor appointments, deadlines that were confirmed yesterday",color:"#9F1239"},{domain:"Physical health",effect:"Missed medication, skipped health screenings, forgotten follow-ups",color:"#059669"}],
+    indian:"In Indian families, other family members (usually mothers or wives) become the external memory system. This masks the deficit entirely until the person lives independently. Then everything collapses at once.",
+    med:"Stimulants and atomoxetine both improve working memory capacity. The reminder actually stays in mind long enough to act on it.",
+    comorbid:"Could also be dissociation (gaps in awareness), normal aging, or thyroid dysfunction. Key differentiator: ADHD memory issues are lifelong, not progressive, and specifically affect working memory, not long-term recall."
+  },
+  {
+    id:9, cat:"Time", self:"I underestimate how long everything takes",
+    translation:"Your brain cannot simulate future time accurately. When you think 'this will take 20 minutes,' you are not estimating. You are guessing, and the guess is systematically biased toward optimism because your brain cannot feel the weight of future minutes the way it feels present ones. This is called temporal discounting, and in ADHD it is dramatically amplified.",
+    models:["Barkley EF","Nigg Pathway"],
+    hack:{name:"Multiply your estimate by 3",desc:"Whatever you think a task will take, multiply by three. This sounds absurd, but research consistently shows ADHD time estimates are off by roughly that factor. Make it a rule, not a judgment call.",parallel:"Planning fallacy research (Kahneman), temporal discounting in ADHD"},
+    ripples:[{domain:"Career",effect:"Overpromising and underdelivering. Colleagues stop trusting your timelines.",color:"#9F1239"},{domain:"Relationships",effect:"'I will be there in 10 minutes' means 40. Trust erodes slowly.",color:"#7E22CE"},{domain:"Self-worth",effect:"Constantly behind schedule reinforces 'I cannot get anything right'",color:"#B45309"}],
+    indian:"In competitive Indian work environments where delivering on time is seen as basic professionalism, chronic time underestimation is career-threatening. It is also invisible as a symptom because 'bad time management' is a character critique, not a medical one.",
+    med:"Stimulants improve time estimation accuracy. The subjective experience of time becomes more calibrated to actual clock time.",
+    comorbid:"Could also be optimism bias (general human tendency) or mania (grandiose time estimates). Key differentiator: ADHD time blindness is consistent across mood states. Manic overestimation occurs only during episodes."
+  },
+  {
+    id:10, cat:"Attention", self:"I can focus for 14 hours on something I love but cannot read one boring page",
+    translation:"Your attention system is interest-based, not importance-based. The neurotypical brain allocates attention by priority. Your brain allocates by dopamine reward value. High-interest tasks flood the system with dopamine, creating intense, sustained focus. Low-interest tasks produce almost no dopamine, making even basic engagement feel physically painful. This is not a deficit of attention. It is a deficit of attention regulation.",
+    models:["Dopamine","DMN","Brown EF"],
+    hack:{name:"Temptation bundling",desc:"Pair the boring task with something rewarding. Listen to a podcast while filing taxes. Have your favorite drink while doing paperwork. Artificially boost the reward signal so the task becomes tolerable.",parallel:"Temptation bundling (Milkman et al., 2014), operant conditioning principles"},
+    ripples:[{domain:"Career",effect:"Seen as 'selectively lazy.' 'They CAN focus when they want to' becomes an accusation.",color:"#9F1239"},{domain:"Education",effect:"Aces loved subjects, fails others. Inconsistency misread as attitude problem.",color:"#0369A1"},{domain:"Relationships",effect:"Hyperfocus on partner early on. Novelty fades, attention shifts. Devastating for the partner.",color:"#7E22CE"}],
+    indian:"\"Agar ye gaming mein itna focus kar sakta hai toh padhai mein kyun nahi?\" (If they can focus this much on games, why not on studies?) The single most common misunderstanding in Indian households about ADHD.",
+    med:"Stimulants partially level the playing field. Boring tasks become more tolerable because baseline dopamine is higher. But hyperfocus can actually intensify on medication, requiring awareness.",
+    comorbid:"Hyperfocus is relatively ADHD-specific. Anxiety does not produce it. Depression does not produce it. Autism has 'special interests' but the mechanism differs: predictability-seeking vs dopamine-seeking."
+  },
+  {
+    id:11, cat:"Attention", self:"I zone out mid-conversation even when I care",
+    translation:"Involuntary attention lapses. Your default mode network intrudes during conversations, pulling your awareness inward even while your ears continue receiving sound. The speaker's words enter your auditory cortex but do not make it to semantic processing. You hear everything and register nothing. This is not boredom or disinterest. It is a network-switching failure that happens without your permission or awareness.",
+    models:["DMN","Brown EF"],
+    hack:{name:"Active listening anchors",desc:"Hold something in your hand during conversations. Fidget toys, a pen, a smooth stone. The sensory input keeps your arousal level high enough to maintain attentional engagement. Alternatively, take brief notes. The motor act of writing keeps the prefrontal cortex engaged.",parallel:"Arousal regulation theory, dual-coding (Paivio)"},
+    ripples:[{domain:"Relationships",effect:"'You never listen to me' becomes a recurring conflict. The other person feels invisible.",color:"#7E22CE"},{domain:"Career",effect:"Missing critical information in meetings. Asking questions that were already answered.",color:"#9F1239"},{domain:"Self-worth",effect:"Shame at being caught not paying attention, especially with people you love",color:"#B45309"}],
+    indian:"In Indian family settings where elders expect undivided attention during conversations, zoning out is read as disrespect. 'Bade bol rahe hain, dhyan se suno' (elders are speaking, listen carefully) becomes a daily reprimand.",
+    med:"Stimulants strengthen the brain's ability to suppress the DMN during external engagement. Conversations become something you can stay present for rather than drift in and out of.",
+    comorbid:"Could also be dissociation (trauma-related), absence seizures (neurological), or depression (cognitive slowing). Key differentiator: ADHD zoning out is involuntary, brief, and context-independent."
+  },
+  {
+    id:12, cat:"Attention", self:"I read the same paragraph 5 times",
+    translation:"Your eyes track across the page. The visual cortex processes the shapes of letters. But the semantic processing system (left temporal lobe) does not engage because your attention has wandered internally. You reach the end of the paragraph and realize you have no idea what you just 'read.' The sensory apparatus worked perfectly. The meaning-making layer was offline.",
+    models:["DMN","Brown EF"],
+    hack:{name:"Text-to-speech or audiobook mode",desc:"Let someone else's voice deliver the words while your eyes follow along. The dual-channel input (auditory + visual) is harder for your brain to tune out than a single channel. Moving your finger along the text adds a third (kinesthetic) channel.",parallel:"Dual coding theory (Paivio), multimodal engagement research"},
+    ripples:[{domain:"Education",effect:"Hours of 'studying' produce zero retention. Exams feel impossible despite time spent.",color:"#0369A1"},{domain:"Career",effect:"Reports and emails pile up unread. Information missed, mistakes made.",color:"#9F1239"},{domain:"Self-worth",effect:"'Am I stupid?' becomes a genuine question when reading feels this broken",color:"#B45309"}],
+    indian:"In Indian academic culture where reading textbooks is the primary study method, this symptom is catastrophic. Hours at a desk with a book open looks like studying. Zero information absorption is happening. The child is blamed for 'not trying.'",
+    med:"Stimulants improve sustained attention and reduce DMN intrusion during reading. Many describe medication as 'the words finally stick' rather than sliding off the page.",
+    comorbid:"Could also be dyslexia (decoding difficulty), depression (cognitive fog), or anxiety (intrusive worry interrupting comprehension). Key differentiator: in ADHD, you CAN read when interested. Dyslexia affects all reading regardless of interest."
+  },
+  {
+    id:13, cat:"Attention", self:"My brain is like a browser with 100 tabs open",
+    translation:"Mental hyperactivity. Your default mode network is chronically overactive, generating a constant stream of thoughts, associations, memories, ideas, and tangents. Neurotypical brains experience this during designated 'rest' periods. Your brain does it all the time, including during tasks, conversations, and attempts to sleep. It is not anxiety (though it looks similar). It is the cognitive engine running at full throttle with no off switch.",
+    models:["DMN","Emotional"],
+    hack:{name:"Brain dump journal",desc:"Set a timer for 5 minutes and write everything in your head onto paper. Do not organize. Do not edit. Just externalize. Moving the thoughts from working memory to external storage frees up cognitive bandwidth. Your brain can let go of thoughts it knows are captured somewhere.",parallel:"Expressive writing (Pennebaker), cognitive offloading research"},
+    ripples:[{domain:"Physical health",effect:"Mental exhaustion without having 'done anything.' The brain is working constantly.",color:"#059669"},{domain:"Relationships",effect:"Being physically present but mentally elsewhere. 'You seem distracted all the time.'",color:"#7E22CE"},{domain:"Self-worth",effect:"Feeling 'crazy' or 'broken' because the noise never stops",color:"#B45309"}],
+    indian:"'Bahut sochta hai' (thinks too much). In Indian culture this is sometimes seen as a philosophical trait, sometimes as overthinking. Rarely is it recognized as a neurological pattern that cannot be turned off voluntarily.",
+    med:"Stimulants quiet the mental noise by improving the signal-to-noise ratio in the prefrontal cortex. The important thoughts become louder; the background chatter becomes quieter.",
+    comorbid:"Could also be generalized anxiety (worry-based rumination), OCD (intrusive thoughts), or bipolar (racing thoughts during mania). Key differentiator: ADHD mental noise is random and associative. Anxiety noise is threat-focused. OCD noise is theme-specific."
+  },
+  {
+    id:14, cat:"Emotion", self:"I feel everything at 200%",
+    translation:"Emotional hyperreactivity. The amygdala (your brain's emotional alarm system) fires with disproportionate intensity, and the prefrontal cortex (your emotional braking system) responds too slowly. The result: emotions arrive at full force before any cognitive processing can modulate them. Joy is ecstatic. Frustration is volcanic. Sadness is devastating. The feelings are real. The intensity is neurologically amplified.",
+    models:["Emotional","Barkley EF"],
+    hack:{name:"The 90-second rule",desc:"Neurochemically, an emotion lasts approximately 90 seconds. Everything after that is the cognitive narrative you build around it. When a big emotion hits, name it and wait 90 seconds before acting. The chemical wave will pass. What remains is something you can work with.",parallel:"Jill Bolte Taylor's 90-second rule, affect labeling research (Lieberman)"},
+    ripples:[{domain:"Relationships",effect:"Emotional intensity overwhelms partners. 'Walking on eggshells' dynamic develops.",color:"#7E22CE"},{domain:"Career",effect:"Seen as 'too emotional' or 'unprofessional' for reactions that feel proportionate from the inside",color:"#9F1239"},{domain:"Physical health",effect:"Emotional flooding triggers physiological stress responses. Chronic exhaustion.",color:"#059669"}],
+    indian:"'Itna emotional kyun hota hai?' (why so emotional?). Indian culture values emotional restraint, especially for men. Women's emotional intensity gets pathologized as 'drama.' Neither gender gets the neurological explanation.",
+    med:"Guanfacine specifically helps reduce emotional hyperreactivity. Stimulants help indirectly by improving the prefrontal braking system. Emotional regulation is often the slowest symptom to improve with medication.",
+    comorbid:"Could also be BPD (emotional instability), bipolar (mood episodes), or CPTSD (emotional flashbacks). Key differentiator: ADHD emotions are reactive and context-dependent. BPD emotions are relational and abandonment-focused. Bipolar moods are sustained episodes."
+  },
+  {
+    id:15, cat:"Emotion", self:"Criticism feels like being punched in the stomach",
+    translation:"Rejection Sensitive Dysphoria (RSD). Your amygdala processes perceived rejection with disproportionate intensity, and your prefrontal cortex cannot regulate the response fast enough. The pain is neurologically real and overwhelming. It arrives in the body (stomach drop, chest tightness, face flushing) before it arrives in consciousness. By the time you 'know' you are hurt, the hurt has already consumed you.",
+    models:["Emotional","Barkley EF","Dopamine"],
+    hack:{name:"Name it to tame it",desc:"When the RSD wave hits, literally say out loud: 'This is RSD, not reality.' Labeling the emotion activates prefrontal processing and creates a tiny gap between stimulus and response. That gap is where choice lives.",parallel:"Affect labeling research (Lieberman et al.), DBT mindfulness skills"},
+    ripples:[{domain:"Relationships",effect:"Avoids vulnerability entirely. Or explodes defensively at minor feedback.",color:"#7E22CE"},{domain:"Career",effect:"Avoids performance reviews, does not apply for promotions, people-pleases chronically",color:"#9F1239"},{domain:"Self-worth",effect:"Builds a life around avoiding rejection rather than pursuing desire",color:"#B45309"}],
+    indian:"\"Itni sensitive kyun hai?\" (why so sensitive?). In Indian culture where blunt family feedback is completely normalized, RSD creates a constant wound that never heals because the environment never stops poking it.",
+    med:"Alpha-2 agonists (guanfacine) and some stimulants help reduce RSD intensity. This is one of the symptoms most resistant to non-medication approaches alone.",
+    comorbid:"Could also be BPD (fear of abandonment), social anxiety (fear of judgment), or CPTSD (hypervigilance to criticism). Key differentiator: ADHD RSD is rapid-onset and rapid-recovery. BPD rejection pain persists and escalates."
+  },
+  {
+    id:16, cat:"Emotion", self:"I go from fine to furious in 0.2 seconds",
+    translation:"Emotional impulsivity. The same inhibition deficit that makes you blurt out words makes you 'blurt out' emotions. The feeling arrives and is expressed before your prefrontal cortex has any time to evaluate whether the response is proportionate. There is no cognitive appraisal step. Stimulus goes directly to response with nothing in between.",
+    models:["Barkley EF","Emotional"],
+    hack:{name:"Cold water on wrists or face",desc:"Cold stimulation activates the mammalian diving reflex, triggering parasympathetic nervous system activation. Heart rate drops, breathing slows, emotional intensity decreases in under 30 seconds. This is a physiological reset button.",parallel:"DBT TIPP skills, vagal nerve stimulation research"},
+    ripples:[{domain:"Relationships",effect:"Partners and children learn to walk on eggshells. Trust erodes.",color:"#7E22CE"},{domain:"Career",effect:"Reputation as 'difficult' or 'unprofessional' that follows you between jobs",color:"#9F1239"},{domain:"Self-worth",effect:"Intense guilt after outbursts compounds the shame cycle. 'Why can I not control myself?'",color:"#B45309"}],
+    indian:"\"Gussa bahut hai isko\" (too much anger). In Indian families, emotional outbursts from men get normalized as 'temperament.' From women, they get pathologized as 'hysteria' or 'drama.' Neither framing is neurologically accurate.",
+    med:"Guanfacine specifically targets emotional impulsivity. Stimulants help indirectly by improving the prefrontal braking system. Combined medication approach often works best for this symptom.",
+    comorbid:"Could also be BPD (emotional instability), bipolar (irritability during episodes), or IED (Intermittent Explosive Disorder). Key differentiator: ADHD anger is fast and resolves fast. BPD anger lingers and escalates relationally."
+  },
+  {
+    id:17, cat:"Emotion", self:"I get incredibly excited about new things then completely lose interest",
+    translation:"Novelty-dependent dopamine cycling. The discovery of something new triggers a massive dopamine release. This creates genuine excitement, energy, and motivation. But as novelty fades (usually within days to weeks), dopamine returns to its chronically low baseline. The interest was real. The neurochemistry that sustained it was not. This is not fickleness. It is your brain's reward system functioning exactly as ADHD makes it function.",
+    models:["Dopamine","Brown EF"],
+    hack:{name:"Novelty rotation, not abandonment",desc:"Instead of forcing yourself to stick with one thing, build a rotation of 3-4 projects. When one loses its spark, move to the next. By the time you cycle back, it has regained some novelty. This works WITH the ADHD brain rather than against it.",parallel:"Interest-based nervous system (Dodson), novelty-seeking as trait"},
+    ripples:[{domain:"Finances",effect:"Expensive equipment for hobbies that last two weeks. Guitar, camera, pottery wheel, gym membership.",color:"#0369A1"},{domain:"Relationships",effect:"The partner who was the subject of hyperfocus courtship now receives baseline attention. Feels like falling out of love.",color:"#7E22CE"},{domain:"Self-worth",effect:"'I am passionate about nothing because I cannot sustain passion for anything'",color:"#B45309"}],
+    indian:"\"Naya naya shauk\" (new hobbies all the time). Indian families track and catalog these abandoned interests as evidence of instability. 'First it was painting, then guitar, then cooking, then nothing.'",
+    med:"Stimulants raise baseline dopamine, making non-novel activities more tolerable. The interest cycling does not disappear but becomes less extreme.",
+    comorbid:"Could also be bipolar (grandiose project planning during mania) or BPD (identity diffusion). Key differentiator: ADHD interest loss is gradual and dopamine-driven. Bipolar interest loss is sudden and mood-episode-linked."
+  },
+  {
+    id:18, cat:"Emotion", self:"I cry when I am frustrated, not sad",
+    translation:"Emotional overflow. When frustration exceeds your prefrontal cortex's regulatory capacity, the emotion has to go somewhere. Tears are the body's pressure release valve for unprocessed emotional intensity. This is not sadness. It is the nervous system hitting its ceiling and defaulting to the most available discharge pathway. Many adults with ADHD describe this as deeply embarrassing because it is misread by everyone around them.",
+    models:["Emotional","Barkley EF"],
+    hack:{name:"Progressive muscle tension and release",desc:"When you feel the tears building, clench your fists hard for 10 seconds, then release. The physical tension gives the emotional energy somewhere to go that is not your tear ducts. Repeat 2-3 times. It redirects the overflow.",parallel:"Progressive muscle relaxation (Jacobson), somatic experiencing"},
+    ripples:[{domain:"Career",effect:"Crying in a meeting destroys professional credibility regardless of context. Especially devastating for women.",color:"#9F1239"},{domain:"Relationships",effect:"Partners misread frustration tears as sadness and respond to the wrong emotion entirely",color:"#7E22CE"},{domain:"Self-worth",effect:"'I am an adult who cannot control their crying.' Humiliation compounds the frustration.",color:"#B45309"}],
+    indian:"For Indian women, frustration tears get dismissed as 'rona dhona' (crying drama). For Indian men, any tears at all trigger 'mard ko dard nahi hota' (men do not feel pain). Both genders lose.",
+    med:"Emotional overflow generally improves with stimulants as the prefrontal regulatory system strengthens. Guanfacine helps specifically with the intensity threshold.",
+    comorbid:"Could also be PMDD (hormonal emotional flooding), depression (tearfulness), or CPTSD (emotional flashback). Key differentiator: ADHD frustration tears are situational and resolve quickly. Depression tears are pervasive."
+  },
+  {
+    id:19, cat:"Memory", self:"I put my phone down and immediately forget where",
+    translation:"Working memory failure at the encoding stage. When you set your phone down, your attention was already on the next thought. The information about phone location was never written to working memory in the first place. It is not that you forgot. It is that the memory was never formed. Your brain was processing the next input before the current one finished registering.",
+    models:["Barkley EF","Brown EF","DMN"],
+    hack:{name:"Dedicated landing pads",desc:"One specific spot for keys, one for phone, one for wallet. Always. The habit system (basal ganglia) bypasses working memory entirely. You do not need to remember if the action is automatic. It takes 2-3 weeks to build, but once automatic, it is the most reliable ADHD strategy that exists.",parallel:"Habit formation research (Wood & Neal), procedural memory systems"},
+    ripples:[{domain:"Finances",effect:"Replacing lost items, late fees on misplaced bills, buying duplicates",color:"#0369A1"},{domain:"Relationships",effect:"'You never remember anything I tell you.' Interpreted as not caring.",color:"#7E22CE"},{domain:"Physical health",effect:"Forgetting medication, missing appointments, losing important documents",color:"#059669"}],
+    indian:"\"Bhoolne ki bimari hai\" (they have a forgetting disease). Said dismissively but accidentally accurate. In joint families, someone else (mother, wife) usually compensates, masking the deficit entirely until the person lives alone.",
+    med:"Stimulants and atomoxetine both improve working memory capacity. Many people describe medication as 'suddenly having RAM.' The information actually sticks long enough to use.",
+    comorbid:"Could also be dissociation (gaps in awareness), normal aging, or thyroid dysfunction. Key differentiator: ADHD memory issues are lifelong, not progressive, and specifically affect working memory, not long-term recall."
+  },
+  {
+    id:20, cat:"Memory", self:"I walk into a room and forget why I went there",
+    translation:"The doorway effect, amplified by ADHD. Research shows that doorways act as 'event boundaries' that cause the brain to file away the current mental context and open a new one. In neurotypical brains, the purpose usually survives this transition. In ADHD brains, working memory is already at capacity, and the event boundary wipes the intention completely.",
+    models:["Barkley EF","DMN"],
+    hack:{name:"Verbalize your intention aloud",desc:"Before walking through the doorway, say out loud: 'I am going to the kitchen to get the scissors.' The verbal encoding creates a second memory trace (auditory) that is more likely to survive the event boundary than the visual-spatial one alone.",parallel:"Dual coding theory, self-directed speech (Vygotsky)"},
+    ripples:[{domain:"Self-worth",effect:"Multiple times daily, a small reminder that your brain does not work 'normally'",color:"#B45309"},{domain:"Career",effect:"Walking into a meeting room and forgetting what you were going to say",color:"#9F1239"},{domain:"Physical health",effect:"Inefficiency compounds. Simple tasks take three attempts. Energy drains.",color:"#059669"}],
+    indian:"In larger Indian homes with multiple rooms and floors, this happens more frequently and more visibly. Family members notice and comment. 'Kya lene gaya tha? Bhool gaya?' (What did you go to get? Forgot again?)",
+    med:"Stimulants improve working memory capacity, making intentions more likely to survive context shifts like doorways.",
+    comorbid:"The doorway effect is universal. The ADHD difference is frequency and severity. If it happens occasionally, it is normal. If it happens multiple times daily and impairs functioning, it warrants investigation."
+  },
+  {
+    id:21, cat:"Memory", self:"My house has doom piles everywhere",
+    translation:"DOOM: Didn't Organize, Only Moved. Each item in your environment requires a decision about where it belongs. Each decision costs executive function resources. When those resources are depleted (which in ADHD happens much faster than in neurotypical brains), objects get relocated but never properly placed. The piles are not laziness. They are the physical evidence of an overwhelmed executive function system.",
+    models:["Barkley EF","Brown EF"],
+    hack:{name:"One doom box, not many doom piles",desc:"Get one attractive container. Everything that does not have a home goes into it. Once a week, spend 10 minutes sorting through it. This trades many distributed decisions for one consolidated session. Easier for the ADHD brain to handle.",parallel:"Cognitive load theory (Sweller), decision fatigue research"},
+    ripples:[{domain:"Relationships",effect:"Living with someone who creates clutter is genuinely stressful for the partner. It becomes a daily conflict.",color:"#7E22CE"},{domain:"Self-worth",effect:"The mess becomes a visual reminder of 'I cannot even keep my space clean like an adult'",color:"#B45309"},{domain:"Physical health",effect:"Clutter increases cortisol. Living in visual chaos keeps the nervous system slightly activated at all times.",color:"#059669"}],
+    indian:"In Indian culture where a clean home is a reflection of the woman's character, doom piles are not just a nuisance. They are a moral judgment. 'Ghar ka kya haal hai' (look at the state of this house) is a comment about character, not organization.",
+    med:"Stimulants improve the ability to make sequential small decisions, which is exactly what organizing requires. The doom piles often start shrinking within weeks of starting medication.",
+    comorbid:"Could also be depression (loss of energy to organize), hoarding disorder (inability to discard), or autism (specific organizational systems that do not look conventional). Key differentiator: ADHD doom piles are unintentional and distressing. Hoarding involves intentional keeping."
+  },
+  {
+    id:22, cat:"Memory", self:"I lose my keys, wallet, phone every single day",
+    translation:"A combination of working memory failure and reduced 'object permanence' (not the developmental concept, but the subjective experience that if something is not visible, it ceases to exist in your awareness). Your brain does not maintain a spatial map of where objects are because maintaining that map requires sustained background attention that your system cannot spare.",
+    models:["Barkley EF","Brown EF"],
+    hack:{name:"Tile trackers on everything essential",desc:"Put a Bluetooth tracker on your keys, wallet, and bag. The technology compensates for the cognitive deficit directly. This is not a crutch. It is a prosthetic for a real impairment. Pay the ADHD tax upfront.",parallel:"Cognitive prosthetics, assistive technology research"},
+    ripples:[{domain:"Finances",effect:"Replacing lost items, paying for emergency replacements, taxi fares when keys are lost",color:"#0369A1"},{domain:"Career",effect:"Showing up without essential materials. Looking unprepared. 'How can I trust them with a project if they cannot keep track of their own keys?'",color:"#9F1239"},{domain:"Self-worth",effect:"Daily proof of incompetence. 'Other adults manage this without thinking about it.'",color:"#B45309"}],
+    indian:"In joint families, someone always knows where your things are. 'Mummy se poocho, unhe pata hoga' (ask mom, she will know). This creates dependency while masking the actual impairment.",
+    med:"Stimulants improve the background attention needed to track objects. Many report that on medication, they 'just know' where they put things for the first time.",
+    comorbid:"Could also be normal stress-related absentmindedness or anxiety (preoccupation preventing encoding). Key differentiator: ADHD object loss is daily, lifelong, and affects multiple categories of items."
+  },
+  {
+    id:23, cat:"Social", self:"I interrupt people and hate myself for it",
+    translation:"The thought arrives and must be spoken NOW or it will vanish from working memory. Your brain faces an impossible choice: hold the thought (which requires working memory it does not have) or speak it immediately (which is socially inappropriate). The interruption is not rudeness. It is a collision between working memory limitations and conversational norms. You are fighting your own memory system every time you try to 'wait your turn.'",
+    models:["Barkley EF","Brown EF"],
+    hack:{name:"Fidget anchor plus parking lot notes",desc:"Hold a fidget object in one hand, keep a small notepad in the other. When an urgent thought arrives, write it down instead of saying it. The physical act of writing provides enough output to satisfy the impulse without derailing the conversation.",parallel:"Externalization of working memory, stimulus control techniques"},
+    ripples:[{domain:"Relationships",effect:"Friends feel unheard. 'You only care about what YOU want to say.' A deeply unfair but understandable conclusion.",color:"#7E22CE"},{domain:"Career",effect:"Seen as disrespectful in meetings, especially with senior leaders. In hierarchical workplaces, this can be career-ending.",color:"#9F1239"},{domain:"Self-worth",effect:"Social shame accumulates across thousands of interrupted conversations over a lifetime",color:"#B45309"}],
+    indian:"\"Bade bol rahe hain\" (elders are speaking). In hierarchical Indian social structures, interrupting elders is not just rude. It is a moral transgression. The ADHD person internalizes it as a deep character flaw rather than a working memory bottleneck.",
+    med:"Stimulants improve both impulse control and working memory simultaneously. You can hold the thought AND wait for your turn. Often described as one of the most noticeable medication effects socially.",
+    comorbid:"Could also be mania (pressured speech) or anxiety (speaking fast to 'get it out'). Key differentiator: ADHD interruption is thought-preservation-driven. Manic pressured speech is energy-driven."
+  },
+  {
+    id:24, cat:"Social", self:"I overshare with strangers",
+    translation:"Impulse control deficit applied to social information boundaries. The filter between 'this is something I am thinking' and 'this is something appropriate to share in this context' is weak. The thought becomes speech before the social-appropriateness check completes. Additionally, the dopamine hit from intense social connection (which oversharing creates temporarily) is rewarding in the moment, reinforcing the behavior.",
+    models:["Barkley EF","Dopamine"],
+    hack:{name:"The traffic light method",desc:"Before sharing, ask: Green (would I tell anyone?), Yellow (only close friends?), Red (only my therapist?). Practice categorizing information before it leaves your mouth. The 1-second pause for categorization is often enough to engage the filter.",parallel:"Social skills training, impulse control techniques in CBT"},
+    ripples:[{domain:"Relationships",effect:"People feel overwhelmed or uncomfortable. Or they bond deeply and then the relationship cannot sustain that intensity.",color:"#7E22CE"},{domain:"Career",effect:"Sharing personal information in professional settings that changes how colleagues see you",color:"#9F1239"},{domain:"Self-worth",effect:"The 3am regret spiral: 'Why did I tell that person about my divorce?'",color:"#B45309"}],
+    indian:"Indian culture has clear boundaries about what is 'ghar ki baat' (household matter) and what can be shared publicly. ADHD oversharing violates this deeply held norm, bringing family shame.",
+    med:"Stimulants improve impulse control across all domains, including social filtering. The filter becomes functional, not absent.",
+    comorbid:"Could also be mania (reduced social inhibition) or trauma bonding (using disclosure to create rapid attachment). Key differentiator: ADHD oversharing happens consistently, not episodically."
+  },
+  {
+    id:25, cat:"Social", self:"People think I don't care because I forget things they told me",
+    translation:"Working memory failure creates the appearance of indifference. Someone shares something important with you. You care deeply in the moment. But the information does not transfer from working memory to long-term storage because your attention was already fragmenting during the conversation. The caring was real. The encoding was not. This is possibly the most relationally painful symptom of ADHD.",
+    models:["Barkley EF","DMN","Brown EF"],
+    hack:{name:"Repeat back and write down",desc:"Immediately after someone tells you something important, repeat it back to them ('So your mom's surgery is on Thursday?') and then write it down. The repetition strengthens encoding. The note externalizes the memory. Both compensate for the working memory gap.",parallel:"Elaborative rehearsal, spaced repetition principles"},
+    ripples:[{domain:"Relationships",effect:"Partners compile a mental list of 'things they forgot that prove they do not care.' This list grows for years.",color:"#7E22CE"},{domain:"Self-worth",effect:"You know you care. They do not believe you do. The disconnect is agonizing.",color:"#B45309"},{domain:"Career",effect:"Missing follow-ups, forgetting commitments, dropping balls that were explicitly handed to you",color:"#9F1239"}],
+    indian:"In Indian families where remembering family details (who is getting married, who is sick, who had a baby) is a basic social obligation, ADHD memory failures look like not caring about the family. The rishta (relationship) itself is questioned.",
+    med:"Stimulants and atomoxetine improve working memory, making information more likely to 'stick' from conversations into longer-term storage.",
+    comorbid:"Could also be emotional detachment (avoidant attachment), depression (cognitive fog), or narcissism (genuine lack of interest). Key differentiator: ADHD forgetting comes with genuine distress when you realize what you missed."
+  },
+  {
+    id:26, cat:"Social", self:"I cannot maintain friendships. I just forget to reply for 3 weeks.",
+    translation:"Out of sight, out of mind is literal, not figurative. Your brain does not spontaneously generate reminders about people who are not physically present. This is not a social motivation problem. It is a prospective memory and working memory problem applied to relationships. The friend exists in your long-term memory and your emotional memory. They do not exist in your active awareness unless something triggers the thought.",
+    models:["Barkley EF","Brown EF"],
+    hack:{name:"Recurring calendar reminders for people",desc:"Set a weekly recurring reminder: 'Text [friend name].' This externalizes the spontaneous social recall that your brain cannot generate. It feels mechanical, but the alternative is silence that kills friendships.",parallel:"Prospective memory aids, relationship maintenance research"},
+    ripples:[{domain:"Relationships",effect:"Friendships slowly die from neglect. Not conflict, not falling out. Just silence.",color:"#7E22CE"},{domain:"Self-worth",effect:"'Everyone has friends. I cannot even manage to text people back. What is wrong with me?'",color:"#B45309"},{domain:"Physical health",effect:"Social isolation is a health risk factor comparable to smoking. ADHD friendship maintenance failure contributes directly.",color:"#059669"}],
+    indian:"Indian friendship culture is built on regular contact, especially within the same city. 'Itne din se call nahi kiya?' (you have not called in so many days?) is a guilt-laden reminder. The ADHD person cannot explain why without sounding like they do not care.",
+    med:"Stimulants improve prospective memory, making it more likely that the thought 'I should call my friend' will arise spontaneously and be acted upon.",
+    comorbid:"Could also be avoidant attachment (discomfort with intimacy), social anxiety (avoidance), or depression (withdrawal). Key differentiator: ADHD friendship neglect comes with wanting to connect but forgetting to initiate."
+  },
+  {
+    id:27, cat:"Body", self:"I cannot sleep because my brain will not shut up",
+    translation:"Two mechanisms colliding. First, your default mode network is hyperactive at rest, generating a constant stream of thoughts, ideas, memories, and associations the moment external stimulation drops. Second, your circadian rhythm may be shifted 2-3 hours later than typical, meaning your melatonin does not arrive on schedule. The combination: you are not sleepy yet AND your mind is racing. This is not insomnia in the traditional sense. It is a brain that does not know how to idle.",
+    models:["DMN","Circadian"],
+    hack:{name:"Brown noise or rain sounds (procedurally generated)",desc:"Not white noise (too sharp) or silence (too empty). Brown noise or gentle rain provides just enough auditory input to give the DMN something to chew on without generating new thought chains. Use apps that generate sound procedurally so there are no loops for your brain to detect and fixate on.",parallel:"Auditory masking, arousal regulation, stochastic resonance research"},
+    ripples:[{domain:"Physical health",effect:"Sleep deprivation worsens every single other ADHD symptom. It is the master amplifier of dysfunction.",color:"#059669"},{domain:"Career",effect:"Morning meetings become impossible. 'Night owl' framing masks a real neurological problem.",color:"#9F1239"},{domain:"Relationships",effect:"Different sleep schedules erode partner intimacy and shared time. You are awake when they sleep and vice versa.",color:"#7E22CE"}],
+    indian:"\"Raat ko phone chala raha hoga\" (must be on the phone all night). Sleep problems in Indian youth are almost universally attributed to screens. The underlying circadian biology is never considered as a cause.",
+    med:"Melatonin (0.5-3mg, 1-2 hours before desired sleep) can help reset circadian timing. Some find that evening stimulant doses actually quiet the racing mind enough to sleep. Counterintuitive but documented.",
+    comorbid:"Could also be anxiety (worry-based insomnia), bipolar (reduced sleep need during mania), or depression (early morning waking). Key differentiator: ADHD insomnia is specifically about mental hyperactivity and delayed sleepiness, not worry content."
+  },
+  {
+    id:28, cat:"Body", self:"I forget to eat until I am shaking",
+    translation:"Interoception deficit. The signals your body sends (hunger, thirst, need to use the bathroom, temperature discomfort) do not register in your consciousness until they reach an extreme threshold. Your stomach has been growling for hours. Your blood sugar has dropped. But the signal never made it past the noise of whatever your attention was engaged with. By the time hunger breaks through, it is an emergency.",
+    models:["Brown EF","DMN"],
+    hack:{name:"Scheduled meal alarms, not hunger cues",desc:"Do not rely on feeling hungry. Set alarms for meal times and eat by the clock, not by sensation. Pre-prepare snacks that are visible and accessible. If eating requires decisions and preparation, it will not happen during hyperfocus.",parallel:"Interoceptive awareness research, structured eating interventions"},
+    ripples:[{domain:"Physical health",effect:"Blood sugar crashes worsen attention, mood, and emotional regulation. The ADHD symptoms get worse because you are not eating.",color:"#059669"},{domain:"Career",effect:"Low blood sugar in afternoon meetings creates irritability and poor performance at the worst possible times.",color:"#9F1239"},{domain:"Self-worth",effect:"'I cannot even remember to feed myself. What kind of adult forgets to eat?'",color:"#B45309"}],
+    indian:"In Indian culture where meal times are social events and 'khana kha liya?' (have you eaten?) is the universal expression of care, forgetting to eat is almost incomprehensible. It reads as rejection of family care rather than a neurological oversight.",
+    med:"Stimulants (especially amphetamines) often suppress appetite, which can worsen this symptom. Careful medication timing and structured eating schedules become even more important on stimulant medication.",
+    comorbid:"Could also be eating disorder (intentional restriction), depression (loss of appetite), or autism (sensory-based food avoidance). Key differentiator: ADHD food forgetting is unintentional and distressing when noticed."
+  },
+  {
+    id:29, cat:"Body", self:"I cannot stand certain textures, sounds, or lights",
+    translation:"Sensory processing sensitivity. Your brain's filtering system (thalamus and sensory cortex) does not adequately suppress irrelevant sensory input. Everything comes in at roughly equal volume. The scratchy tag on your shirt, the fluorescent light buzzing, the colleague chewing, the air conditioner hum, they all compete for your attention simultaneously. It is not that you are 'too sensitive.' It is that your brain does not have a working volume knob for sensory input.",
+    models:["Brown EF","Nigg Pathway"],
+    hack:{name:"Sensory toolkit",desc:"Noise-cancelling headphones, sunglasses indoors, clothing in preferred textures, a fidget object. Build a sensory environment you can control. This is not accommodation. It is compensating for a filtering system that does not work automatically.",parallel:"Sensory integration theory, occupational therapy sensory diet approach"},
+    ripples:[{domain:"Career",effect:"Open office plans are torture. Cannot concentrate with ambient noise, movement, conversation.",color:"#9F1239"},{domain:"Relationships",effect:"Partners do not understand why you 'overreact' to normal environmental stimuli",color:"#7E22CE"},{domain:"Physical health",effect:"Sensory overwhelm triggers stress responses. Chronic low-grade fight-or-flight from everyday environments.",color:"#059669"}],
+    indian:"Indian environments are sensorially intense by default. Honking, crowds, festivals, family gatherings, street noise. An ADHD person with sensory sensitivity in Mumbai is in a constant state of overstimulation that is culturally impossible to escape or explain.",
+    med:"Stimulants can improve sensory filtering by strengthening prefrontal top-down regulation of sensory cortex. Many report that environmental noise becomes 'background' for the first time on medication.",
+    comorbid:"Significant overlap with autism (sensory processing differences are a core feature). Also seen in HSP (highly sensitive person), CPTSD (hypervigilance). Key differentiator: if sensory issues coexist with social communication differences, autism spectrum should be explored."
+  },
+  {
+    id:30, cat:"Body", self:"I fidget constantly. Leg bouncing, skin picking, nail biting.",
+    translation:"Stimming for arousal regulation. Your brain is chronically under-stimulated and seeks sensory input to bring arousal to a functional level. The fidgeting is not nervous energy. It is your body's attempt to provide the stimulation your brain needs to maintain baseline alertness. Research shows that people with ADHD actually perform BETTER on cognitive tasks when they are allowed to move. Stopping the fidget impairs performance.",
+    models:["Dopamine","Barkley EF"],
+    hack:{name:"Replace destructive stims with productive ones",desc:"Skin picking and nail biting cause damage. Replace them with fidget rings, stress balls, textured stickers on your phone case, or a smooth stone in your pocket. The sensory input is the same. The damage is eliminated. Do not try to stop fidgeting entirely. Redirect it.",parallel:"Stimulus substitution, harm reduction principles, sensory diet (OT)"},
+    ripples:[{domain:"Career",effect:"Seen as nervous, anxious, or inattentive in meetings. Fidgeting is read as disengagement.",color:"#9F1239"},{domain:"Physical health",effect:"Skin picking leads to scarring and infection. Nail biting causes dental and nail bed damage.",color:"#059669"},{domain:"Self-worth",effect:"Visible fidgeting in social settings creates self-consciousness. 'Why cannot I just sit still?'",color:"#B45309"}],
+    indian:"\"Shaant baitho\" (sit quietly). Indian classrooms and family gatherings demand physical stillness as a sign of respect and discipline. A fidgeting child is a disobedient child. The association between movement and misbehavior is deeply culturally embedded.",
+    med:"Stimulants reduce the NEED to fidget by raising baseline arousal to a functional level. Many people report that on medication, they simply do not feel the urge to move constantly because their brain is getting the stimulation it needs chemically.",
+    comorbid:"Could also be anxiety (nervous fidgeting), autism (self-stimulatory behavior), or OCD (compulsive picking/pulling). Key differentiator: ADHD fidgeting improves cognitive performance. Anxiety fidgeting does not."
+  }
+];
+
+const CATS = [...new Set(SYMPTOMS.map(s => s.cat))];
+
+function CursorGlow() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const move = (e) => { el.style.left = e.clientX + "px"; el.style.top = e.clientY + "px"; el.style.opacity = "1"; };
+    const hide = () => { el.style.opacity = "0"; };
+    window.addEventListener("mousemove", move);
+    window.addEventListener("mouseleave", hide);
+    return () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseleave", hide); };
+  }, []);
+  return <div ref={ref} style={{ position:"fixed", width:220, height:220, borderRadius:"50%", background:"radial-gradient(circle, rgba(180,83,9,0.08) 0%, transparent 70%)", pointerEvents:"none", zIndex:9999, transform:"translate(-50%,-50%)", opacity:0, transition:"opacity 0.3s" }} />;
+}
+
+function RippleViz({ ripples, label }) {
+  const [phase, setPhase] = useState(0);
+  const containerRef = useRef(null);
+  const timerRef = useRef(null);
+
+  const angles = ripples.length === 3 ? [-50, 30, 130] :
+    ripples.length === 4 ? [-60, 10, 80, 160] :
+    ripples.length === 5 ? [-70, -15, 40, 110, 170] :
+    ripples.map((_, i) => -60 + (i * (240 / Math.max(ripples.length - 1, 1))));
+
+  const dist = 155;
+  const cx = 240;
+  const cy = 175;
+
+  const replay = useCallback(() => {
+    setPhase(0);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setPhase(1));
+    });
+  }, []);
+
+  useEffect(() => { replay(); return () => { if (timerRef.current) clearTimeout(timerRef.current); }; }, [label]);
+
+  return (
+    <div ref={containerRef} style={{ position:"relative", width:"100%", minHeight: 480 }}>
+      <svg width="480" height="350" viewBox="0 0 480 350" style={{ display:"block", margin:"0 auto" }}>
+        {[1,2,3,4,5].map(i => (
+          <circle key={i} cx={cx} cy={cy} r={36 + i * 28} fill="none" stroke="#B45309" strokeWidth="0.6"
+            style={{
+              opacity: phase ? 0 : 0,
+              animation: phase ? `rpRing ${1 + i*0.15}s cubic-bezier(0.25,0.46,0.45,0.94) ${i*0.1}s forwards` : "none"
+            }} />
+        ))}
+
+        {ripples.map((r, i) => {
+          const rad = angles[i] * Math.PI / 180;
+          const startX = cx + Math.cos(rad) * 40;
+          const startY = cy + Math.sin(rad) * 40;
+          const endX = cx + Math.cos(rad) * (dist - 20);
+          const endY = cy + Math.sin(rad) * (dist - 20);
+          const ctrlX = cx + Math.cos(rad) * (dist * 0.55) + Math.sin(rad) * 12;
+          const ctrlY = cy + Math.sin(rad) * (dist * 0.55) - Math.cos(rad) * 12;
+          return (
+            <path key={i}
+              d={`M${startX} ${startY} Q${ctrlX} ${ctrlY} ${endX} ${endY}`}
+              fill="none" stroke={r.color} strokeWidth="1.5" strokeLinecap="round"
+              style={{
+                opacity: 0, strokeDasharray: 200, strokeDashoffset: 200,
+                animation: phase ? `rpLine 0.7s ease ${0.5 + i*0.12}s forwards` : "none"
+              }} />
+          );
+        })}
+
+        {ripples.map((r, i) => {
+          const rad = angles[i] * Math.PI / 180;
+          const dotX = cx + Math.cos(rad) * (dist - 16);
+          const dotY = cy + Math.sin(rad) * (dist - 16);
+          return (
+            <circle key={"d"+i} cx={dotX} cy={dotY} r="4" fill={r.color}
+              style={{
+                opacity: 0, transform: "scale(0)", transformOrigin: `${dotX}px ${dotY}px`,
+                animation: phase ? `rpDot 0.4s cubic-bezier(0.34,1.56,0.64,1) ${0.85 + i*0.12}s forwards` : "none"
+              }} />
+          );
+        })}
+
+        <circle cx={cx} cy={cy} r="40" fill="#1C1917" style={{ cursor:"pointer" }} onClick={replay} />
+        <text x={cx} y={cy + 1} textAnchor="middle" dominantBaseline="central" fill="#FAF8F5" fontSize="11" fontFamily="DM Sans, sans-serif" fontWeight="500" style={{ pointerEvents:"none" }}>
+          {label.length > 18 ? label.substring(0,18)+"..." : label}
+        </text>
+        <text x={cx} y={cy + 26} textAnchor="middle" fill="#FAF8F5" fontSize="8" fontFamily="DM Sans, sans-serif" style={{ opacity:0.5, pointerEvents:"none" }}>
+          click to replay
+        </text>
+      </svg>
+
+      <div style={{ display:"flex", gap:14, flexWrap:"wrap", justifyContent:"center", padding:"8px 0 0" }}>
+        {ripples.map((r, i) => (
+          <div key={i} style={{
+            width: 200, padding:"16px 14px", background:"#FFF", borderRadius:12,
+            borderLeft:`3px solid ${r.color}`, borderTop:"1px solid #E7E0D8", borderRight:"1px solid #E7E0D8", borderBottom:"1px solid #E7E0D8",
+            opacity: 0, transform: "translateY(16px) scale(0.95)",
+            animation: phase ? `rpCard 0.5s cubic-bezier(0.34,1.56,0.64,1) ${1.0 + i*0.15}s forwards` : "none",
+            transition: "box-shadow 0.2s"
+          }}
+            onMouseEnter={e => e.currentTarget.style.boxShadow = `0 4px 16px ${r.color}18`}
+            onMouseLeave={e => e.currentTarget.style.boxShadow = "none"}
+          >
+            <div style={{ display:"flex", alignItems:"center", gap:7, marginBottom:8 }}>
+              <div style={{ width:8, height:8, borderRadius:"50%", background:r.color }} />
+              <span style={{ fontSize:12, fontWeight:600, color:r.color }}>{r.domain}</span>
+            </div>
+            <p style={{ fontSize:13, color:"#57534E", lineHeight:1.55 }}>{r.effect}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ProgressDots({ total, current }) {
+  return (
+    <div style={{ display:"flex", gap:4, alignItems:"center" }}>
+      {Array.from({length: total}, (_,i) => (
+        <div key={i} style={{ width: i===current ? 20 : 6, height:6, borderRadius:3, background: i===current ? "#B45309" : "#E7E0D8", transition:"all 0.3s" }} />
+      ))}
+    </div>
+  );
+}
+
+function App() {
+  const [sel, setSel] = useState(null);
+  const [view, setView] = useState("translate");
+  const [page, setPage] = useState("landing");
+  const [cat, setCat] = useState("All");
+  const [search, setSearch] = useState("");
+  const ref = useRef(null);
+
+  useEffect(() => { if (sel && ref.current) ref.current.scrollIntoView({ behavior:"smooth", block:"start" }); }, [sel, view]);
+
+  const filtered = SYMPTOMS.filter(s => {
+    const matchCat = cat === "All" || s.cat === cat;
+    const matchSearch = search === "" || s.self.toLowerCase().includes(search.toLowerCase()) || s.translation.toLowerCase().includes(search.toLowerCase());
+    return matchCat && matchSearch;
+  });
+
+  const selIndex = sel ? filtered.findIndex(s => s.id === sel.id) : -1;
+
+  if (page === "landing") {
+    return (
+      <div style={{ minHeight:"100vh", background:"#FAF8F5", fontFamily:"'DM Sans', sans-serif" }}>
+        <CursorGlow />
+        <div style={{ maxWidth:760, margin:"0 auto", padding:"100px 24px 60px" }}>
+          <div style={{ fontSize:12, letterSpacing:3, textTransform:"uppercase", color:"#92816B", marginBottom:32, fontWeight:500 }}>
+            A clinical exploration of ADHD
+          </div>
+          <h1 style={{ fontFamily:"'Instrument Serif', Georgia, serif", fontSize:48, fontWeight:400, color:"#1C1917", lineHeight:1.18, marginBottom:24 }}>
+            The way people describe their own struggles is more clinically precise than they realise.
+          </h1>
+          <p style={{ fontSize:17, color:"#57534E", lineHeight:1.75, marginBottom:16, maxWidth:600 }}>
+            "I'm so lazy." "I can't stop interrupting." "My brain won't shut up at night." These are not vague complaints. They map directly onto specific neurocognitive mechanisms, distinct explanatory models, and well-documented cascading effects across every domain of life.
+          </p>
+          <p style={{ fontSize:17, color:"#57534E", lineHeight:1.75, marginBottom:16, maxWidth:600 }}>
+            This tool takes 30 of the most common self-descriptions from ADHD communities, research literature, and clinical encounters, and translates each one into what the neuroscience actually says, which theoretical model explains it, what unconventional technique addresses it and why it works, and how it ripples outward into relationships, career, finances, health, and identity.
+          </p>
+          <p style={{ fontSize:15, color:"#78716C", lineHeight:1.7, marginBottom:48, maxWidth:560 }}>
+            Contextualised for Indian cultural realities. Grounded in Barkley, Brown, Nigg, Castellanos, Volkow, and Shaw. Built to bridge the gap between how ADHD is experienced and how theory describes it.
+          </p>
+          <button onClick={() => setPage("app")} style={{
+            background:"#1C1917", color:"#FAF8F5", border:"none", padding:"16px 40px",
+            fontSize:15, fontWeight:500, borderRadius:100, cursor:"pointer", letterSpacing:0.3,
+            transition:"all 0.3s", fontFamily:"'DM Sans', sans-serif"
+          }}
+            onMouseEnter={e => { e.target.style.background="#B45309"; e.target.style.transform="translateY(-1px)"; }}
+            onMouseLeave={e => { e.target.style.background="#1C1917"; e.target.style.transform="translateY(0)"; }}
+          >
+            Explore the 30 symptoms
+          </button>
+          <div style={{ marginTop:72, display:"flex", gap:40, flexWrap:"wrap" }}>
+            {[["30","Self-descriptions translated"],["8","Explanatory models mapped"],["6","Life domains traced"],["12+","Community techniques explained"]].map(([n,l]) => (
+              <div key={l}>
+                <div style={{ fontFamily:"'Instrument Serif', Georgia, serif", fontSize:30, color:"#1C1917" }}>{n}</div>
+                <div style={{ fontSize:12, color:"#A8A29E", marginTop:2 }}>{l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ maxWidth:760, margin:"0 auto", padding:"0 24px 80px" }}>
+          <div style={{ padding:"20px 24px", background:"#F5F0EB", borderRadius:12 }}>
+            <p style={{ fontSize:13, color:"#78716C", lineHeight:1.6 }}>
+              <strong style={{ color:"#57534E" }}>This is not a diagnostic tool.</strong> It is a clinical exploration designed to bridge lived experience and theoretical understanding. It does not replace professional assessment. Built by Sugandha, counselling psychologist, TISS Mumbai.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const TABS = [["translate","Translation"],["hack","What works"],["ripple","How it ripples"],["indian","Indian context"],["med","Medication"],["comorbid","Differential"]];
+
+  return (
+    <div style={{ minHeight:"100vh", background:"#FAF8F5", fontFamily:"'DM Sans', sans-serif" }}>
+      <CursorGlow />
+      <header style={{ padding:"14px 24px", borderBottom:"1px solid #E7E0D8", position:"sticky", top:0, background:"#FAF8F5", zIndex:100 }}>
+        <div style={{ maxWidth:1100, margin:"0 auto", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+          <div style={{ cursor:"pointer", display:"flex", alignItems:"center", gap:12 }} onClick={() => { setPage("landing"); setSel(null); }}>
+            <div style={{ width:8, height:8, borderRadius:"50%", background:"#B45309" }} />
+            <span style={{ fontFamily:"'Instrument Serif', Georgia, serif", fontSize:18, color:"#1C1917" }}>ADHD Symptom Translator</span>
+          </div>
+          <div style={{ fontSize:11, color:"#A8A29E", letterSpacing:1.5 }}>{SYMPTOMS.length} SYMPTOMS · 8 MODELS · 6 DOMAINS</div>
+        </div>
+      </header>
+
+      <div style={{ maxWidth:1100, margin:"0 auto", padding:"28px 24px" }}>
+        <div style={{ display:"flex", gap:12, alignItems:"center", marginBottom:24, flexWrap:"wrap" }}>
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search symptoms..." style={{
+            padding:"10px 16px", borderRadius:100, border:"1px solid #D6D0C8", background:"#FFF", fontSize:14,
+            width:240, fontFamily:"'DM Sans', sans-serif", outline:"none", color:"#1C1917"
+          }} onFocus={e => e.target.style.borderColor="#B45309"} onBlur={e => e.target.style.borderColor="#D6D0C8"} />
+          <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
+            {["All",...CATS].map(c => (
+              <button key={c} onClick={() => setCat(c)} style={{
+                padding:"6px 14px", borderRadius:100, border: cat===c ? "1.5px solid #1C1917" : "1px solid #D6D0C8",
+                background: cat===c ? "#1C1917" : "transparent", color: cat===c ? "#FAF8F5" : "#78716C",
+                fontSize:12, cursor:"pointer", fontFamily:"'DM Sans', sans-serif", fontWeight:500, transition:"all 0.2s"
+              }}>{c}</button>
+            ))}
+          </div>
+          <div style={{ marginLeft:"auto", fontSize:12, color:"#A8A29E" }}>{filtered.length} of {SYMPTOMS.length}</div>
+        </div>
+
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(260px, 1fr))", gap:14 }}>
+          {filtered.map((s,i) => (
+            <div key={s.id} onClick={() => { setSel(s); setView("translate"); }}
+              style={{
+                padding:"22px 18px", borderRadius:14, cursor:"pointer",
+                border: sel?.id===s.id ? "2px solid #B45309" : "1px solid #E7E0D8",
+                background: sel?.id===s.id ? "#FFF8F0" : "#FFF",
+                transition:"all 0.25s", opacity:0, animation:`cardIn 0.4s ease ${Math.min(i*0.03, 0.6)}s forwards`
+              }}
+              onMouseEnter={e => { if(sel?.id!==s.id) { e.currentTarget.style.borderColor="#B45309"; e.currentTarget.style.transform="translateY(-2px)"; e.currentTarget.style.boxShadow="0 4px 12px rgba(180,83,9,0.08)"; }}}
+              onMouseLeave={e => { if(sel?.id!==s.id) { e.currentTarget.style.borderColor="#E7E0D8"; e.currentTarget.style.transform="translateY(0)"; e.currentTarget.style.boxShadow="none"; }}}
+            >
+              <div style={{ fontSize:10, textTransform:"uppercase", letterSpacing:1.5, color:"#A8A29E", marginBottom:8, fontWeight:500 }}>{s.cat}</div>
+              <div style={{ fontFamily:"'Instrument Serif', Georgia, serif", fontSize:19, color:"#1C1917", lineHeight:1.3 }}>"{s.self}"</div>
+              <div style={{ marginTop:10, display:"flex", gap:4, flexWrap:"wrap" }}>
+                {s.models.map(m => (
+                  <span key={m} style={{ fontSize:9, padding:"2px 7px", borderRadius:100, background:`${MODEL_COLORS[m]}12`, color:MODEL_COLORS[m], fontWeight:500 }}>{m}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {sel && (
+          <div ref={ref} style={{ background:"#FFF", borderRadius:20, border:"1px solid #E7E0D8", overflow:"hidden", marginTop:32, marginBottom:40, animation:"slideUp 0.4s ease" }}>
+            <div style={{ padding:"28px 32px 0", display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
+              <div>
+                <div style={{ fontSize:10, textTransform:"uppercase", letterSpacing:2, color:"#A8A29E", marginBottom:6 }}>{sel.cat} · Symptom {sel.id} of {SYMPTOMS.length}</div>
+                <h2 style={{ fontFamily:"'Instrument Serif', Georgia, serif", fontSize:32, color:"#1C1917" }}>"{sel.self}"</h2>
+                <div style={{ display:"flex", gap:6, marginTop:10, flexWrap:"wrap" }}>
+                  {sel.models.map(m => (
+                    <span key={m} style={{ fontSize:11, padding:"3px 10px", borderRadius:100, background:`${MODEL_COLORS[m]}12`, color:MODEL_COLORS[m], fontWeight:500 }}>{m}</span>
+                  ))}
+                </div>
+              </div>
+              {selIndex >= 0 && <ProgressDots total={filtered.length} current={selIndex} />}
+            </div>
+
+            <div style={{ display:"flex", gap:0, borderBottom:"1px solid #E7E0D8", margin:"20px 0 0", padding:"0 32px", overflowX:"auto" }}>
+              {TABS.map(([k,l]) => (
+                <button key={k} onClick={() => setView(k)} style={{
+                  padding:"11px 16px", border:"none", borderBottom: view===k ? "2px solid #B45309" : "2px solid transparent",
+                  background:"none", color: view===k ? "#1C1917" : "#A8A29E", whiteSpace:"nowrap",
+                  fontSize:13, fontWeight:500, cursor:"pointer", fontFamily:"'DM Sans', sans-serif", transition:"all 0.2s"
+                }}>{l}</button>
+              ))}
+            </div>
+
+            <div style={{ padding:"28px 32px 32px", minHeight:200 }}>
+              {view==="translate" && (
+                <div key={sel.id+"t"} style={{ animation:"fadeIn 0.35s ease" }}>
+                  <div style={{ fontSize:12, textTransform:"uppercase", letterSpacing:2, color:"#B45309", marginBottom:14, fontWeight:600 }}>What is actually happening</div>
+                  <p style={{ fontSize:16, color:"#292524", lineHeight:1.85, maxWidth:660 }}>{sel.translation}</p>
+                </div>
+              )}
+              {view==="hack" && (
+                <div key={sel.id+"h"} style={{ animation:"fadeIn 0.35s ease" }}>
+                  <div style={{ fontSize:12, textTransform:"uppercase", letterSpacing:2, color:"#B45309", marginBottom:14, fontWeight:600 }}>A technique that actually works</div>
+                  <h3 style={{ fontFamily:"'Instrument Serif', Georgia, serif", fontSize:22, color:"#1C1917", marginBottom:12 }}>{sel.hack.name}</h3>
+                  <p style={{ fontSize:15, color:"#292524", lineHeight:1.8, marginBottom:20 }}>{sel.hack.desc}</p>
+                  <div style={{ padding:"14px 16px", background:"#F0FDF4", borderRadius:10, borderLeft:"3px solid #059669" }}>
+                    <div style={{ fontSize:11, color:"#059669", fontWeight:600, marginBottom:4 }}>Clinical parallel</div>
+                    <div style={{ fontSize:13, color:"#166534", lineHeight:1.5 }}>{sel.hack.parallel}</div>
+                  </div>
+                </div>
+              )}
+              {view==="ripple" && (
+                <div key={sel.id+"r"} style={{ animation:"fadeIn 0.35s ease" }}>
+                  <div style={{ fontSize:12, textTransform:"uppercase", letterSpacing:2, color:"#B45309", marginBottom:14, fontWeight:600 }}>How this ripples through your life</div>
+                  <RippleViz ripples={sel.ripples} label={sel.self} />
+                </div>
+              )}
+              {view==="indian" && (
+                <div key={sel.id+"i"} style={{ animation:"fadeIn 0.35s ease" }}>
+                  <div style={{ fontSize:12, textTransform:"uppercase", letterSpacing:2, color:"#B45309", marginBottom:14, fontWeight:600 }}>In an Indian context</div>
+                  <div style={{ padding:"22px", background:"#FFFBEB", borderRadius:14, borderLeft:"3px solid #B45309" }}>
+                    <p style={{ fontSize:15, color:"#78350F", lineHeight:1.85 }}>{sel.indian}</p>
+                  </div>
+                </div>
+              )}
+              {view==="med" && (
+                <div key={sel.id+"m"} style={{ animation:"fadeIn 0.35s ease" }}>
+                  <div style={{ fontSize:12, textTransform:"uppercase", letterSpacing:2, color:"#B45309", marginBottom:14, fontWeight:600 }}>What medication does (and does not do)</div>
+                  <p style={{ fontSize:15, color:"#292524", lineHeight:1.85, maxWidth:660 }}>{sel.med}</p>
+                  <div style={{ marginTop:20, padding:"14px 16px", background:"#FFF1F2", borderRadius:10, borderLeft:"3px solid #9F1239" }}>
+                    <div style={{ fontSize:11, color:"#9F1239", fontWeight:600, marginBottom:4 }}>Medication is not the full picture</div>
+                    <div style={{ fontSize:13, color:"#881337", lineHeight:1.5 }}>Medication addresses the neurochemical layer. It does not repair years of internalized shame, relationship damage, or the identity confusion of late diagnosis. Therapy and medication together outperform either alone.</div>
+                  </div>
+                </div>
+              )}
+              {view==="comorbid" && (
+                <div key={sel.id+"c"} style={{ animation:"fadeIn 0.35s ease" }}>
+                  <div style={{ fontSize:12, textTransform:"uppercase", letterSpacing:2, color:"#B45309", marginBottom:14, fontWeight:600 }}>This could also be something else</div>
+                  <p style={{ fontSize:15, color:"#292524", lineHeight:1.85, maxWidth:660 }}>{sel.comorbid}</p>
+                </div>
+              )}
+            </div>
+
+            <div style={{ padding:"0 32px 24px", display:"flex", justifyContent:"space-between" }}>
+              <button onClick={() => { const prev = filtered[(selIndex-1+filtered.length)%filtered.length]; setSel(prev); setView("translate"); }}
+                style={{ padding:"8px 20px", borderRadius:100, border:"1px solid #D6D0C8", background:"none", color:"#78716C", fontSize:13, cursor:"pointer", fontFamily:"'DM Sans', sans-serif", transition:"all 0.2s" }}
+                onMouseEnter={e => e.target.style.borderColor="#B45309"} onMouseLeave={e => e.target.style.borderColor="#D6D0C8"}
+              >Previous</button>
+              <button onClick={() => { const next = filtered[(selIndex+1)%filtered.length]; setSel(next); setView("translate"); }}
+                style={{ padding:"8px 20px", borderRadius:100, border:"1px solid #1C1917", background:"#1C1917", color:"#FAF8F5", fontSize:13, cursor:"pointer", fontFamily:"'DM Sans', sans-serif", transition:"all 0.2s" }}
+                onMouseEnter={e => e.target.style.background="#B45309"} onMouseLeave={e => e.target.style.background="#1C1917"}
+              >Next symptom</button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <footer style={{ padding:"32px 24px", borderTop:"1px solid #E7E0D8", textAlign:"center" }}>
+        <p style={{ fontSize:13, color:"#A8A29E", maxWidth:560, margin:"0 auto", lineHeight:1.6 }}>
+          Built by Sugandha. Counselling psychologist, TISS Mumbai. This tool is for education and clinical exploration, not diagnosis.
+        </p>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
